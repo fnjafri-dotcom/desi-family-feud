@@ -183,6 +183,7 @@
       <button class="btn ghost" onclick="prevQuestion()">◀ Back</button>
       <button class="btn ghost" onclick="adjust(0)">± Team 1 score</button>
       <button class="btn ghost" onclick="adjust(1)">± Team 2 score</button>
+      <button class="btn ghost" onclick="resetScores()">🔄 Clear scores</button>
       <button class="btn ghost" onclick="toggleSound()" id="sndBtn">🔊 Sound on</button>
     </div>
     <div class="hostnote">Host tip: if someone gives an answer that clearly means the same thing as a tile ("Karahi" = "Chicken Karahi"), give it to them. Desi rules apply 😄</div>
@@ -348,6 +349,10 @@ function nextQuestion(){
 }
 function prevQuestion(){if(idx>0){idx--;control=null;loadQuestion()}}
 
+function resetScores(){
+  if(!confirm("Clear both teams' scores and the pot?")) return;
+  scores=[0,0]; pot=0; strikes=0; control=null; render();
+}
 function setControl(t){control=t;render()}
 function adjust(t){
   const v=prompt(`Add or subtract points for ${names[t]} (e.g. 20 or -20):`);
