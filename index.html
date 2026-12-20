@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desi Family Feud</title>
+<style>
+  :root{
+    --navy:#0b1a4a; --blue:#1640b8; --gold:#ffc832; --gold2:#ff9f1c;
+    --red:#e63946; --green:#2ec27e; --pink:#ff4f9a; --teal:#18c8c8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    min-height:100vh;color:#fff;overflow-x:hidden;
+    background:radial-gradient(circle at 50% 0%,#2a55e0 0%,#0b1a4a 55%,#050b24 100%);
+  }
+  .lights{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(circle,rgba(255,200,50,.35) 2px,transparent 3px);
+    background-size:38px 38px;animation:twinkle 3s linear infinite;opacity:.35}
+  @keyframes twinkle{50%{opacity:.15}}
+  .wrap{position:relative;z-index:1;max-width:1150px;margin:0 auto;padding:18px}
+  h1.logo{
+    text-align:center;font-size:clamp(34px,6vw,64px);font-weight:900;letter-spacing:2px;
+    color:var(--gold);text-shadow:0 4px 0 #b36b00,0 8px 18px rgba(0,0,0,.6);
+    font-style:italic;
+  }
+  .sub{text-align:center;color:#cfe0ff;margin-top:4px;font-size:18px}
+  .hidden{display:none!important}
+
+  /* setup screen */
+  .card{background:rgba(5,15,60,.75);border:3px solid var(--gold);border-radius:18px;padding:22px;margin-top:22px;
+    box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .teams-setup{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .teams-setup label{display:block;font-weight:700;margin-bottom:6px;color:var(--gold)}
+  .teams-setup input{width:100%;padding:12px;font-size:20px;border-radius:10px;border:2px solid #4d6fe0;background:#0b1a4a;color:#fff}
+  .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  .lvl{border-radius:14px;padding:16px;text-align:center;border:2px solid rgba(255,255,255,.25)}
+  .lvl b{display:block;font-size:22px}
+  .lvl span{font-size:14px;opacity:.9}
+  .lvl .mult{display:inline-block;margin-top:8px;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:20px;font-weight:700}
+  .l1{background:linear-gradient(135deg,#ff4f9a,#a4166b)}
+  .l2{background:linear-gradient(135deg,#ff9f1c,#c0392b)}
+  .l3{background:linear-gradient(135deg,#2ec27e,#0b6b45)}
+  .l4{background:linear-gradient(135deg,#18c8c8,#1640b8)}
+  .btn{cursor:pointer;border:none;border-radius:12px;padding:12px 20px;font-size:18px;font-weight:800;color:#0b1a4a;
+    background:linear-gradient(var(--gold),var(--gold2));box-shadow:0 4px 0 #a35f00;transition:transform .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a35f00}
+  .btn.big{font-size:26px;padding:16px 40px;display:block;margin:22px auto 0}
+  .btn.red{background:linear-gradient(#ff6b6b,var(--red));color:#fff;box-shadow:0 4px 0 #8b1a22}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.35)}
+  .btn.green{background:linear-gradient(#5ee39f,var(--green));box-shadow:0 4px 0 #0b6b45}
+  .howto{margin-top:18px;color:#cfe0ff;font-size:15px;line-height:1.6}
+  .howto kbd{background:#fff;color:#0b1a4a;border-radius:4px;padding:1px 6px;font-weight:700}
+
+  /* game screen */
+  .scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:14px}
+  .team{border-radius:16px;padding:12px 16px;text-align:center;border:3px solid transparent;transition:all .2s;cursor:pointer}
+  .team.t1{background:linear-gradient(135deg,#ff4f9a,#7a1050)}
+  .team.t2{background:linear-gradient(135deg,#18c8c8,#0b3d8a)}
+  .team.active{border-color:var(--gold);box-shadow:0 0 25px var(--gold);transform:scale(1.03)}
+  .team .name{font-size:clamp(16px,2.4vw,26px);font-weight:900}
+  .team .pts{font-size:clamp(34px,5vw,56px);font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .team .tag{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:1px}
+  .pot{background:#000;border:4px solid var(--gold);border-radius:16px;padding:8px 22px;text-align:center;min-width:150px}
+  .pot .lbl{color:var(--gold);font-size:13px;letter-spacing:2px;font-weight:700}
+  .pot .val{font-size:46px;font-weight:900;color:#fff}
+  .levelhdr{text-align:center;margin-top:16px}
+  .levelhdr .pill{display:inline-block;padding:6px 18px;border-radius:30px;font-weight:800;font-size:18px}
+  .question{text-align:center;font-size:clamp(22px,3.4vw,36px);font-weight:900;margin:12px auto 4px;max-width:900px;
+    text-shadow:0 3px 8px rgba(0,0,0,.6)}
+  .qcount{text-align:center;color:#cfe0ff;font-size:14px}
+  .board{background:linear-gradient(#0a1e6b,#06113d);border:6px solid var(--gold);border-radius:22px;padding:16px;margin-top:12px;
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;box-shadow:inset 0 0 30px rgba(0,0,0,.6),0 10px 40px rgba(0,0,0,.5)}
+  .slot{height:72px;perspective:800px;cursor:pointer}
+  .slot.empty{cursor:default}
+  .flip{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .slot.open .flip{transform:rotateX(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;
+    border:3px solid #6f8cff}
+  .front{background:linear-gradient(#2d5cf0,#1238a8);justify-content:center}
+  .front .num{width:50px;height:50px;border-radius:50%;background:#0b1a4a;border:3px solid #9fb4ff;display:flex;
+    align-items:center;justify-content:center;font-size:28px;font-weight:900}
+  .slot.empty .front{background:#0d1c55;border-color:#22337a}
+  .back{background:linear-gradient(#fff6d5,#ffd166);color:#0b1a4a;transform:rotateX(180deg);justify-content:space-between;
+    padding:0 6px 0 16px;border-color:var(--gold2)}
+  .back .ans{font-size:clamp(15px,2vw,22px);font-weight:900;text-transform:uppercase;line-height:1.1}
+  .back .sc{background:#0b1a4a;color:var(--gold);font-weight:900;font-size:26px;min-width:58px;height:56px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center}
+  .strikes{display:flex;justify-content:center;gap:10px;margin-top:12px;min-height:60px}
+  .strikes .x{font-size:54px;font-weight:900;color:var(--red);text-shadow:0 0 12px #000;line-height:1}
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+  .bigX{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50}
+  .bigX span{font-size:45vh;font-weight:900;color:var(--red);text-shadow:0 0 40px #000,0 0 10px #fff;
+    animation:pop .9s ease forwards}
+  @keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
+  .banner{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;z-index:60;text-align:center;padding:20px}
+  .banner h2{font-size:clamp(36px,7vw,80px);color:var(--gold);text-shadow:0 5px 0 #a35f00;font-style:italic}
+  .banner p{font-size:clamp(18px,3vw,30px);margin-top:10px;max-width:800px}
+  .banner .btn{margin-top:26px}
+  .hostnote{text-align:center;font-size:13px;color:#9fb4ff;margin-top:10px}
+  .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:70;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  @media(max-width:720px){
+    .board{grid-template-columns:1fr}
+    .levels,.teams-setup{grid-template-columns:1fr 1fr}
+    .scorebar{grid-template-columns:1fr 1fr}.pot{grid-column:span 2;order:-1}
+  }
+</style>
+</head>
+<body>
+<div class="lights"></div>
+<div class="wrap">
+
+  <!-- ================= SETUP ================= -->
+  <section id="setup">
+    <h1 class="logo">DESI FAMILY FEUD</h1>
+    <div class="sub">Survey says... ab dekhte hain kaun jeetega! 🏆</div>
+
+    <div class="card">
+      <div class="teams-setup">
+        <div><label>Team 1</label><input id="n1" value="Kuch Kuch Hota Hai"></div>
+        <div><label>Team 2</label><input id="n2" value="Nice Shot!"></div>
+      </div>
+
+      <div class="levels">
+        <div class="lvl l1"><b>Level 1</b><span>Bollywood Masala 🎬</span><br><span class="mult">1× points</span></div>
+        <div class="lvl l2"><b>Level 2</b><span>Movies &amp; Khana 🍿🍛</span><br><span class="mult">1× points</span></div>
+        <div class="lvl l3"><b>Level 3</b><span>Pakistan, Desi Life &amp; Travel ✈️</span><br><span class="mult">2× points</span></div>
+        <div class="lvl l4"><b>Level 4</b><span>Halal Eats: NYC · LI · NJ 🥙</span><br><span class="mult">3× points</span></div>
+      </div>
+
+      <button class="btn big" onclick="startGame()">START THE FEUD!</button>
+
+      <div class="howto">
+        <b style="color:var(--gold)">How to play (host runs the laptop):</b><br>
+        • One player from each team faces off. Whoever buzzes first with the higher answer wins control. Click that team's score box to give them control.<br>
+        • The team in control keeps guessing. Click a tile (or press <kbd>1</kbd>–<kbd>8</kbd>) when they get one right. Its points go into the pot.<br>
+        • Wrong answer? Press <kbd>X</kbd> for a strike. After 3 strikes, the other team gets ONE guess to steal the pot.<br>
+        • Press <kbd>A</kbd> to give the pot to the team in control, or click <b>Award to…</b> for either team. Press <kbd>R</kbd> to reveal all answers, then <kbd>N</kbd> for the next question.<br>
+        • Level 3 is worth double points and Level 4 triple, so the trailing team can still come back!
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" class="hidden">
+    <h1 class="logo" style="font-size:clamp(26px,4vw,42px)">DESI FAMILY FEUD</h1>
+
+    <div class="scorebar">
+      <div class="team t1" id="team1" onclick="setControl(0)"><div class="tag">Team</div><div class="name" id="tn1"></div><div class="pts" id="ts1">0</div></div>
+      <div class="pot"><div class="lbl">POT</div><div class="val" id="pot">0</div></div>
+      <div class="team t2" id="team2" onclick="setControl(1)"><div class="tag">Team</div><div class="name" id="tn2"></div><div class="pts" id="ts2">0</div></div>
+    </div>
+
+    <div class="levelhdr"><span class="pill" id="levelPill"></span></div>
+    <div class="question" id="question"></div>
+    <div class="qcount" id="qcount"></div>
+
+    <div class="board" id="board"></div>
+    <div class="strikes" id="strikes"></div>
+
+    <div class="controls">
+      <button class="btn red" onclick="strike()">✖ Strike (X)</button>
+      <button class="btn green" onclick="award(control)">Award pot to team in control (A)</button>
+      <button class="btn ghost" onclick="award(0)" id="aw1"></button>
+      <button class="btn ghost" onclick="award(1)" id="aw2"></button>
+      <button class="btn ghost" onclick="revealAll()">Reveal all (R)</button>
+      <button class="btn" onclick="nextQuestion()">Next question ▶ (N)</button>
+    </div>
+    <div class="controls">
+      <button class="btn ghost" onclick="prevQuestion()">◀ Back</button>
+      <button class="btn ghost" onclick="adjust(0)">± Team 1 score</button>
+      <button class="btn ghost" onclick="adjust(1)">± Team 2 score</button>
+      <button class="btn ghost" onclick="toggleSound()" id="sndBtn">🔊 Sound on</button>
+    </div>
+    <div class="hostnote">Host tip: if someone gives an answer that clearly means the same thing as a tile ("Karahi" = "Chicken Karahi"), give it to them. Desi rules apply 😄</div>
+  </section>
+</div>
+
+<div id="overlay"></div>
+
+<script>
+/* ===================== QUESTIONS ===================== */
+const LEVELS = [
+  { name:"Level 1 · Bollywood Masala 🎬", mult:1, color:"linear-gradient(135deg,#ff4f9a,#a4166b)", qs:[
+    { q:"Name a Shah Rukh Khan movie", a:[
+      ["Dilwale Dulhania Le Jayenge",30],["Kuch Kuch Hota Hai",24],["Kabhi Khushi Kabhie Gham",15],
+      ["Jawan",10],["Chak De! India",8],["Om Shanti Om",6],["Pathaan",5]]},
+    { q:"Name something that ALWAYS happens in a Bollywood movie", a:[
+      ["Big dance number",32],["A wedding",20],["Song in the rain",14],["Slow-motion running",10],
+      ["Mom cries",9],["Villain's evil laugh",6],["Dancing in Switzerland",5]]},
+    { q:"Name a famous Bollywood actor or actress", a:[
+      ["Shah Rukh Khan",30],["Amitabh Bachchan",19],["Salman Khan",15],["Aamir Khan",10],
+      ["Deepika Padukone",9],["Priyanka Chopra",7],["Kajol",6]]},
+  ]},
+  { name:"Level 2 · Movies & Khana 🍿🍛", mult:1, color:"linear-gradient(135deg,#ff9f1c,#c0392b)", qs:[
+    { q:"Name an animated movie kids watch over and over", a:[
+      ["Frozen",30],["Toy Story",22],["Moana",15],["Encanto",11],["The Lion King",9],["Inside Out",7],["Shrek",4]]},
+    { q:"Name a snack you eat at the movie theater", a:[
+      ["Popcorn",48],["Candy",18],["Nachos",12],["Soda",9],["Hot dog",6],["Pretzel",4]]},
+    { q:"Name a dish you'll find at every desi dawat", a:[
+      ["Biryani",38],["Chicken karahi",17],["Kebabs",14],["Haleem",8],["Nihari",8],["Kheer",7],["Naan",5]]},
+    { q:"Name a desi mithai or dessert", a:[
+      ["Gulab jamun",34],["Kheer",18],["Jalebi",15],["Ras malai",12],["Gajar ka halwa",10],["Barfi",7]]},
+  ]},
+  { name:"Level 3 · Pakistan, Desi Life & Travel ✈️ (DOUBLE)", mult:2, color:"linear-gradient(135deg,#2ec27e,#0b6b45)", qs:[
+    { q:"Name a city in Pakistan", a:[
+      ["Karachi",35],["Lahore",30],["Islamabad",17],["Peshawar",7],["Multan",4],["Faisalabad",3],["Quetta",3]]},
+    { q:"Name something a desi auntie asks you at a wedding", a:[
+      ["When are YOU getting married?",40],["What do you do / study?",18],["You got so big/thin!",14],
+      ["Whose son/daughter are you?",10],["When's the baby coming?",8],["How much do you make?",6]]},
+    { q:"Name something you pack in your suitcase for a trip to Pakistan", a:[
+      ["Gifts for relatives",30],["Chocolates & candy",22],["Medicines",13],["Clothes",11],
+      ["Perfume",8],["Phones/electronics",8],["Shoes",5]]},
+    { q:"Name a place desi families love to go on vacation", a:[
+      ["Disney World",25],["Dubai",22],["Turkey / Istanbul",15],["Pakistan (back home!)",13],
+      ["Saudi Arabia (Umrah)",11],["London",7],["Cancún",5]]},
+  ]},
+  { name:"Level 4 · Halal Eats: NYC · Long Island · NJ 🥙 (TRIPLE)", mult:3, color:"linear-gradient(135deg,#18c8c8,#1640b8)", qs:[
+    { q:"Name a dish you order from a halal cart", a:[
+      ["Chicken over rice",45],["Lamb/gyro over rice",20],["Combo over rice",15],["Falafel",8],
+      ["Chicken gyro sandwich",7],["EXTRA white sauce!",5]]},
+    { q:"Name a famous halal spot in New York City", a:[
+      ["The Halal Guys",40],["Kabab King",15],["Shah's Halal",12],["Sammy's Halal",10],
+      ["Any halal cart!",8],["Lahore Deli",6]]},
+    { q:"Name a halal spot on Long Island", a:[
+      ["Hamza & Madina (Hicksville)",30],["Shah's Halal",22],["Naz's Halal",15],["Kandahar Kabab",10],
+      ["Tikka Charcoal Grill",9],["Jade Eatery & Lounge",8],["Casa de Saffron",6]]},
+    { q:"Name a halal restaurant on Oak Tree Road in New Jersey", a:[
+      ["Shalimar",30],["Shezan",22],["Tabaq",15],["Kandahar",12],["Paradise Biryani Pointe",10],["Bawarchi Biryanis",7]]},
+  ]},
+];
+
+/* ===================== STATE ===================== */
+const flat = [];
+LEVELS.forEach((L,li)=>L.qs.forEach((q,qi)=>flat.push({li,qi})));
+let idx=0, scores=[0,0], pot=0, strikes=0, control=null, revealed=new Set(), awarded=false, names=["",""], sound=true;
+
+/* ===================== SOUND (no files needed) ===================== */
+let ac;
+function tone(freq,dur,type="sine",vol=.25,when=0){
+  if(!sound) return;
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+when;
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur);
+}
+const ding=()=>{tone(880,.25,"triangle");tone(1320,.45,"triangle",.2,.12)};
+const buzz=()=>{tone(110,.7,"sawtooth",.3);tone(116,.7,"sawtooth",.3)};
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,"square",.12,i*.14));
+function toggleSound(){sound=!sound;document.getElementById("sndBtn").textContent=sound?"🔊 Sound on":"🔇 Sound off"}
+
+/* ===================== GAME ===================== */
+function startGame(){
+  names=[document.getElementById("n1").value||"Team 1",document.getElementById("n2").value||"Team 2"];
+  document.getElementById("tn1").textContent=names[0];
+  document.getElementById("tn2").textContent=names[1];
+  document.getElementById("aw1").textContent="Award to "+names[0];
+  document.getElementById("aw2").textContent="Award to "+names[1];
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  showLevelBanner(0, ()=>loadQuestion());
+}
+
+function cur(){const f=flat[idx];return {L:LEVELS[f.li],Q:LEVELS[f.li].qs[f.qi],f}}
+
+function loadQuestion(){
+  const {L,Q,f}=cur();
+  pot=0;strikes=0;revealed=new Set();awarded=false;
+  document.getElementById("levelPill").textContent=L.name;
+  document.getElementById("levelPill").style.background=L.color;
+  document.getElementById("question").textContent=Q.q;
+  document.getElementById("qcount").textContent=`Question ${f.qi+1} of ${L.qs.length} · Points ×${L.mult}`;
+  const b=document.getElementById("board");b.innerHTML="";
+  for(let i=0;i<8;i++){
+    const a=Q.a[i];
+    const s=document.createElement("div");
+    s.className="slot"+(a?"":" empty");
+    s.innerHTML=`<div class="flip"><div class="face front">${a?`<div class="num">${i+1}</div>`:""}</div>
+      <div class="face back">${a?`<div class="ans">${a[0]}</div><div class="sc">${a[1]}</div>`:""}</div></div>`;
+    if(a) s.onclick=()=>reveal(i);
+    b.appendChild(s);
+  }
+  render();
+}
+
+function reveal(i,silentNoPoints=false){
+  const {Q,L}=cur(); if(!Q.a[i]||revealed.has(i)) return;
+  revealed.add(i);
+  document.getElementById("board").children[i].classList.add("open");
+  if(!awarded && !silentNoPoints){pot+=Q.a[i][1]*L.mult; ding();}
+  render();
+  if(!awarded && revealed.size===Q.a.length && control!==null) setTimeout(()=>award(control),900);
+}
+function revealAll(){const {Q}=cur();Q.a.forEach((_,i)=>setTimeout(()=>reveal(i,true),i*180))}
+
+function strike(){
+  if(strikes>=3) return;
+  strikes++; buzz();
+  const o=document.getElementById("overlay");
+  o.innerHTML=`<div class="bigX"><span>${"✖".repeat(strikes)}</span></div>`;
+  setTimeout(()=>o.innerHTML="",950);
+  render();
+  if(strikes===3 && control!==null){
+    const other=1-control;
+    setTimeout(()=>banner("STEAL! 🕵️",`${names[other]}, put your heads together. You get ONE guess to steal ${pot} points!`,
+      "OK, let's hear it",()=>setControl(other)),1000);
+  }
+}
+
+function award(t){
+  if(t===null||t===undefined){banner("Who's in control?","Click a team's score box first to give them control.","Got it");return}
+  if(awarded||pot===0){ if(pot===0&&!awarded) banner("Pot is empty","Reveal some answers first!","OK"); return}
+  scores[t]+=pot; awarded=true; fanfare(); confetti();
+  const won=pot; pot=0; render();
+  banner(`${names[t]} +${won}!`,"Survey says... well played! Press Reveal all to see the rest, then Next question.","Nice!");
+}
+
+function nextQuestion(){
+  if(idx>=flat.length-1){endGame();return}
+  const prevLevel=flat[idx].li; idx++;
+  control=null;
+  if(flat[idx].li!==prevLevel) showLevelBanner(flat[idx].li,()=>loadQuestion()); else loadQuestion();
+}
+function prevQuestion(){if(idx>0){idx--;control=null;loadQuestion()}}
+
+function setControl(t){control=t;render()}
+function adjust(t){
+  const v=prompt(`Add or subtract points for ${names[t]} (e.g. 20 or -20):`);
+  const n=parseInt(v,10); if(!isNaN(n)){scores[t]+=n;render()}
+}
+
+function render(){
+  document.getElementById("ts1").textContent=scores[0];
+  document.getElementById("ts2").textContent=scores[1];
+  document.getElementById("pot").textContent=pot;
+  document.getElementById("team1").classList.toggle("active",control===0);
+  document.getElementById("team2").classList.toggle("active",control===1);
+  document.getElementById("strikes").innerHTML=Array.from({length:strikes},()=>'<div class="x">✖</div>').join("");
+}
+
+function showLevelBanner(li,cb){
+  const L=LEVELS[li];
+  const extra=L.mult>1?`Every answer is worth ${L.mult}× points!`:"Warm-up round. Let's go!";
+  fanfare();
+  banner(`LEVEL ${li+1}`,`${L.name.replace(/^Level \d · /,"")}<br><small style="color:#ffc832">${extra}</small>`,"Let's play!",cb);
+}
+
+function banner(title,text,btn,cb){
+  const o=document.getElementById("overlay");
+  o.innerHTML=`<div class="banner"><h2>${title}</h2><p>${text}</p><button class="btn big" id="bannerBtn">${btn}</button></div>`;
+  document.getElementById("bannerBtn").onclick=()=>{o.innerHTML="";cb&&cb()};
+}
+
+function endGame(){
+  const w = scores[0]===scores[1] ? null : (scores[0]>scores[1]?0:1);
+  for(let i=0;i<4;i++) setTimeout(()=>{fanfare();confetti()},i*700);
+  const title = w===null ? "IT'S A TIE! 🤝" : `${names[w]} WINS! 🏆`;
+  const text = `${names[0]}: ${scores[0]} &nbsp;·&nbsp; ${names[1]}: ${scores[1]}<br><br>`+
+    (w===null ? "Tiebreaker: whoever names the most SRK movies in 30 seconds!" : "Shabash! Losers are buying the chai ☕");
+  banner(title,text,"Play again",()=>location.reload());
+}
+
+function confetti(){
+  const colors=["#ffc832","#ff4f9a","#18c8c8","#2ec27e","#fff","#ff9f1c"];
+  for(let i=0;i<80;i++){
+    const c=document.createElement("div");c.className="confetti";
+    c.style.left=Math.random()*100+"vw";c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.8+Math.random()*1.8)+"s";c.style.animationDelay=(Math.random()*.4)+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4200);
+  }
+}
+
+/* ===================== KEYBOARD ===================== */
+document.addEventListener("keydown",e=>{
+  if(document.getElementById("game").classList.contains("hidden")) return;
+  if(e.target.tagName==="INPUT") return;
+  const bb=document.getElementById("bannerBtn");
+  if(bb && (e.key==="Enter"||e.key===" ")){e.preventDefault();bb.click();return}
+  if(bb) return;
+  const k=e.key.toLowerCase();
+  if(k>="1"&&k<="8") reveal(parseInt(k)-1);
+  else if(k==="x") strike();
+  else if(k==="a") award(control);
+  else if(k==="r") revealAll();
+  else if(k==="n") nextQuestion();
+});
+</script>
+</body>
+</html>
