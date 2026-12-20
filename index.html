@@ -90,6 +90,11 @@
   .strikes{display:flex;justify-content:center;gap:10px;margin-top:12px;min-height:60px}
   .strikes .x{font-size:54px;font-weight:900;color:var(--red);text-shadow:0 0 12px #000;line-height:1}
   .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+  .guessbox{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .guessbox input{flex:1;max-width:560px;min-width:240px;padding:14px 18px;font-size:22px;border-radius:12px;
+    border:3px solid var(--gold);background:#06113d;color:#fff;outline:none}
+  .guessbox input::placeholder{color:#7f93d6}
+  .guessmsg{text-align:center;min-height:26px;margin-top:6px;font-weight:700;font-size:18px}
   .bigX{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50}
   .bigX span{font-size:45vh;font-weight:900;color:var(--red);text-shadow:0 0 40px #000,0 0 10px #fff;
     animation:pop .9s ease forwards}
@@ -136,8 +141,8 @@
       <div class="howto">
         <b style="color:var(--gold)">How to play (host runs the laptop):</b><br>
         • One player from each team faces off. Whoever buzzes first with the higher answer wins control. Click that team's score box to give them control.<br>
-        • The team in control keeps guessing. Click a tile (or press <kbd>1</kbd>–<kbd>8</kbd>) when they get one right. Its points go into the pot.<br>
-        • Wrong answer? Press <kbd>X</kbd> for a strike. After 3 strikes, the other team gets ONE guess to steal the pot.<br>
+        • The team in control keeps guessing. <b>Type their answer in the box and press Enter</b>. Spelling doesn't have to be perfect! A wrong answer gets a strike automatically. The host can still click a tile to give credit for a close answer.<br>
+        • Need a strike without typing? Press <kbd>X</kbd>. After 3 strikes, the other team gets ONE guess to steal the pot.<br>
         • Press <kbd>A</kbd> to give the pot to the team in control, or click <b>Award to…</b> for either team. Press <kbd>R</kbd> to reveal all answers, then <kbd>N</kbd> for the next question.<br>
         • Level 3 is worth double points and Level 4 triple, so the trailing team can still come back!
       </div>
@@ -159,6 +164,11 @@
     <div class="qcount" id="qcount"></div>
 
     <div class="board" id="board"></div>
+    <div class="guessbox">
+      <input id="guess" placeholder="Type the answer here and press Enter…" autocomplete="off">
+      <button class="btn" onclick="submitGuess()">Survey says! 🎤</button>
+    </div>
+    <div class="guessmsg" id="guessmsg"></div>
     <div class="strikes" id="strikes"></div>
 
     <div class="controls">
@@ -279,6 +289,8 @@ function cur(){const f=flat[idx];return {L:LEVELS[f.li],Q:LEVELS[f.li].qs[f.qi],
 function loadQuestion(){
   const {L,Q,f}=cur();
   pot=0;strikes=0;revealed=new Set();awarded=false;
+  const gm=document.getElementById("guessmsg"); if(gm) gm.textContent="";
+  setTimeout(()=>{const g=document.getElementById("guess"); if(g) g.focus()},50);
   document.getElementById("levelPill").textContent=L.name;
   document.getElementById("levelPill").style.background=L.color;
   document.getElementById("question").textContent=Q.q;
@@ -382,6 +394,73 @@ function confetti(){
     document.body.appendChild(c);setTimeout(()=>c.remove(),4200);
   }
 }
+
+/* ===================== TYPED ANSWERS (spelling-forgiving) ===================== */
+const ALIASES = {
+  "briyani":"Biryani","biryanni":"Biryani","biriani":"Biryani","beryani":"Biryani","jalaybi":"Jalebi","jilebi":"Jalebi","jalabi":"Jalebi",
+  "shaadi kab":"When are YOU getting married?","shadi kab":"When are YOU getting married?","shaadi kab karoge":"When are YOU getting married?",
+  "nehari":"Nihari","haleem":"Haleem","daleem":"Haleem","kheer":"Kheer","naan":"Naan","nan":"Naan","barfi":"Barfi","burfi":"Barfi",
+  "pindi":"Islamabad","rawalpindi":"Islamabad","pindi boys":"Islamabad","dar e nijaat":"Dar-e-Nijaat","sanwal":"Sanwal Yaar Piya",
+  "ddlj":"Dilwale Dulhania Le Jayenge","kkhh":"Kuch Kuch Hota Hai","k3g":"Kabhi Khushi Kabhie Gham",
+  "srk":"Shah Rukh Khan","shahrukh":"Shah Rukh Khan","big b":"Amitabh Bachchan","amitabh":"Amitabh Bachchan",
+  "bhai":"Salman Khan","pc":"Priyanka Chopra","chai":"No coffee in the morning","coffee":"No coffee in the morning",
+  "gas":"Having to gas up / charge the car","charge":"Having to gas up / charge the car","charging":"Having to gas up / charge the car",
+  "shoes":"Shoes on in the house","dishes":"Dishes left in the sink","mess":"Messy house","messy":"Messy house",
+  "me":"Farrukh!","husband":"Farrukh!","farukh":"Farrukh!","farrukh":"Farrukh!",
+  "karahi":"Chicken karahi","kabab":"Kebabs","kabob":"Kebabs","shami kabab":"Kebabs","seekh kabab":"Kebabs",
+  "gyro":"Lamb/gyro over rice","lamb over rice":"Lamb/gyro over rice","white sauce":"EXTRA white sauce!",
+  "umrah":"Saudi Arabia (Umrah)","saudi":"Saudi Arabia (Umrah)","makkah":"Saudi Arabia (Umrah)","mecca":"Saudi Arabia (Umrah)",
+  "istanbul":"Turkey / Istanbul","turkey":"Turkey / Istanbul","disney":"Disney World","orlando":"Disney World",
+  "back home":"Pakistan (back home!)","rishta":"When are YOU getting married?","marriage":"When are YOU getting married?",
+  "married":"When are YOU getting married?","shaadi":"When are YOU getting married?","khana":"Beta, have you eaten?",
+  "eaten":"Beta, have you eaten?","food":"Beta, have you eaten?","salary":"How much do you make?","money":"How much do you make?",
+  "gifts":"Gifts for relatives","chocolate":"Chocolates & candy","candy":"Candy","medicine":"Medicines","tylenol":"Medicines",
+  "jbhssl":"Jo Bachay Hain Sang Samait Lo (Netflix)","netflix":"Jo Bachay Hain Sang Samait Lo (Netflix)",
+  "mzht":"Meri Zindagi Hai Tu","halwa":"Gajar ka halwa","rasmalai":"Ras malai","gulab jaman":"Gulab jamun",
+  "sagar":"Sagar Chinese (Bellerose)","guac time":"Guac Time (Bellerose)","khao":"KHAO Halal Chinese","ravagh":"Ravagh Persian Grill",
+  "shirazi":"Shirazi Kebab House","hamza":"Hamza & Madina (Hicksville)","madina":"Hamza & Madina (Hicksville)",
+  "qahwa":"Qahwah House","kahwa":"Qahwah House","qahwah":"Qahwah House","filli":"Filli Cafe","fili":"Filli Cafe","filis":"Filli Cafe",
+  "zauq":"Zaoq (Hicksville)","zouk":"Zaoq (Hicksville)","adels":"Adel's Famous Halal","adel":"Adel's Famous Halal",
+  "cart":"Any halal cart!","halal cart":"Any halal cart!","paradise":"Paradise Biryani Pointe","bawarchi":"Bawarchi Biryanis",
+  "pop corn":"Popcorn","soda":"Soda","coke":"Soda","rain":"Song in the rain","switzerland":"Dancing in Switzerland",
+  "dance":"Big dance number","dancing":"Big dance number","shaadi scene":"A wedding","wedding":"A wedding","villain":"Villain's evil laugh",
+  "crying":"Mom cries","maa":"Mom cries","slow motion":"Slow-motion running","isloo":"Islamabad","khi":"Karachi","lhr":"Lahore",
+  "dubai":"Dubai","uae":"Dubai","cancun":"Cancún","london":"London","uk":"London","lion king":"The Lion King"
+};
+const GENERIC = new Set(["the","a","an","of","on","in","and","to","you","your","at","halal","house","cafe","grill","kebab","kebabs",
+  "chinese","restaurant","food","famous","over","rice","chicken","lamb","eatery","lounge","spot","any","pointe","persian","mexican",
+  "time","are","getting","what","have","left","having","too","much","for","with","from","sang","hai","hain","ka","ki","de","le"]);
+function norm(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function squash(t){return norm(t).replace(/(.)\1+/g,"$1").replace(/ee/g,"i").replace(/oo/g,"u").replace(/\s/g,"")}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function sim(a,b){a=squash(a);b=squash(b);if(!a||!b)return 0;if(a===b)return 1;return 1-lev(a,b)/Math.max(a.length,b.length)}
+function parts(ans){const n=ans.replace(/\(.*?\)/g," ");return [ans,n,...ans.split(/[\/()&,!?]+/)].map(x=>x.trim()).filter(x=>norm(x).length>1)}
+function scoreGuess(g,ans){
+  let best=0; const gn=norm(g);
+  for(const p of parts(ans)){ best=Math.max(best,sim(gn,p));
+    const pn=norm(p); if(gn.length>=4 && (pn.includes(gn)||gn.includes(pn))) best=Math.max(best,.9); }
+  const gw=gn.split(" ").filter(w=>w.length>=4&&!GENERIC.has(w));
+  const aw=norm(ans).split(" ").filter(w=>w.length>=4&&!GENERIC.has(w));
+  if(gw.length && gw.length<=2) for(const w of gw) for(const x of aw) if(sim(w,x)>=.8) best=Math.max(best,.8);
+  return best;
+}
+function matchGuess(g){
+  const {Q}=cur(); const gn=norm(g); if(!gn) return -1;
+  if(ALIASES[gn]){const i=Q.a.findIndex(a=>a[0]===ALIASES[gn]); if(i>=0) return i;}
+  let bi=-1,bs=0; Q.a.forEach((a,i)=>{const sc=scoreGuess(g,a[0]); if(sc>bs){bs=sc;bi=i}});
+  return bs>=.72?bi:-1;
+}
+function submitGuess(){
+  const box=document.getElementById("guess"), msg=document.getElementById("guessmsg"), g=box.value.trim();
+  if(!g) return; box.value="";
+  const i=matchGuess(g);
+  if(i<0){msg.style.color="#ff8a8a";msg.textContent=`"${g}" — not on the board!`;strike();}
+  else if(revealed.has(i)){msg.style.color="#ffc832";msg.textContent=`"${g}" is already up there! Try another.`;}
+  else {msg.style.color="#5ee39f";msg.textContent=`"${g}" ✔ Survey says… YES!`;reveal(i);}
+  box.focus();
+}
+document.addEventListener("keydown",e=>{ if(e.target.id==="guess" && e.key==="Enter"){e.preventDefault();submitGuess();} });
 
 /* ===================== KEYBOARD ===================== */
 document.addEventListener("keydown",e=>{
