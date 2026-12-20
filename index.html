@@ -125,9 +125,9 @@
       </div>
 
       <div class="levels">
-        <div class="lvl l1"><b>Level 1</b><span>Bollywood Masala 🎬</span><br><span class="mult">1× points</span></div>
-        <div class="lvl l2"><b>Level 2</b><span>Movies &amp; Khana 🍿🍛</span><br><span class="mult">1× points</span></div>
-        <div class="lvl l3"><b>Level 3</b><span>Pakistan, Dramas, Desi Life &amp; Travel ✈️📺</span><br><span class="mult">2× points</span></div>
+        <div class="lvl l1"><b>Level 1</b><span>Family Favorites 🏠</span><br><span class="mult">1× points</span></div>
+        <div class="lvl l2"><b>Level 2</b><span>Bollywood &amp; Movies 🎬🍿</span><br><span class="mult">1× points</span></div>
+        <div class="lvl l3"><b>Level 3</b><span>Desi Life, Khana &amp; Travel ✈️</span><br><span class="mult">2× points</span></div>
         <div class="lvl l4"><b>Level 4</b><span>Halal Eats: NYC · LI · NJ 🥙</span><br><span class="mult">3× points</span></div>
       </div>
 
@@ -184,39 +184,42 @@
 <script>
 /* ===================== QUESTIONS ===================== */
 const LEVELS = [
-  { name:"Level 1 · Bollywood Masala 🎬", mult:1, color:"linear-gradient(135deg,#ff4f9a,#a4166b)", qs:[
+  { name:"Level 1 · Family Favorites 🏠", mult:1, color:"linear-gradient(135deg,#ff4f9a,#a4166b)", qs:[
+    { q:"Name a halal spot we ALWAYS order from on Uber Eats", a:[
+      ["Hot Peppers (Oakland Gardens)",24],["Sagar Chinese (Bellerose)",16],["Filli Cafe",14],["Ravagh Persian Grill",12],
+      ["Texas Chicken",10],["Guac Time (Bellerose)",9],["Shirazi Kebab House",8],["KHAO Halal Chinese",7]]},
+    { q:"Name something that makes Bushra mad", a:[
+      ["Farrukh!",32],["Messy house",19],["No coffee in the morning",16],["Dishes left in the sink",13],
+      ["Having to gas up / charge the car",11],["Shoes on in the house",9]]},
+    { q:"Name a Pakistani drama everyone is watching right now", a:[
+      ["Dar-e-Nijaat",28],["Meri Zindagi Hai Tu",22],["Jo Bachay Hain Sang Samait Lo (Netflix)",16],
+      ["Mitti De Baway",12],["Humrahi",9],["Zanjeerain",7],["Sanwal Yaar Piya",6]]},
     { q:"Name a Shah Rukh Khan movie", a:[
       ["Dilwale Dulhania Le Jayenge",30],["Kuch Kuch Hota Hai",24],["Kabhi Khushi Kabhie Gham",15],
       ["Jawan",10],["Chak De! India",8],["Om Shanti Om",6],["Pathaan",5]]},
+  ]},
+  { name:"Level 2 · Bollywood & Movies 🎬🍿", mult:1, color:"linear-gradient(135deg,#ff9f1c,#c0392b)", qs:[
     { q:"Name something that ALWAYS happens in a Bollywood movie", a:[
       ["Big dance number",32],["A wedding",20],["Song in the rain",14],["Slow-motion running",10],
       ["Mom cries",9],["Villain's evil laugh",6],["Dancing in Switzerland",5]]},
     { q:"Name a famous Bollywood actor or actress", a:[
       ["Shah Rukh Khan",30],["Amitabh Bachchan",19],["Salman Khan",15],["Aamir Khan",10],
       ["Deepika Padukone",9],["Priyanka Chopra",7],["Kajol",6]]},
-  ]},
-  { name:"Level 2 · Movies & Khana 🍿🍛", mult:1, color:"linear-gradient(135deg,#ff9f1c,#c0392b)", qs:[
     { q:"Name an animated movie kids watch over and over", a:[
       ["Frozen",30],["Toy Story",22],["Moana",15],["Encanto",11],["The Lion King",9],["Inside Out",7],["Shrek",4]]},
     { q:"Name a snack you eat at the movie theater", a:[
       ["Popcorn",48],["Candy",18],["Nachos",12],["Soda",9],["Hot dog",6],["Pretzel",4]]},
+  ]},
+  { name:"Level 3 · Desi Life, Khana & Travel ✈️ (DOUBLE)", mult:2, color:"linear-gradient(135deg,#2ec27e,#0b6b45)", qs:[
     { q:"Name a dish you'll find at every desi dawat", a:[
       ["Biryani",38],["Chicken karahi",17],["Kebabs",14],["Haleem",8],["Nihari",8],["Kheer",7],["Naan",5]]},
     { q:"Name a desi mithai or dessert", a:[
       ["Gulab jamun",34],["Kheer",18],["Jalebi",15],["Ras malai",12],["Gajar ka halwa",10],["Barfi",7]]},
-  ]},
-  { name:"Level 3 · Pakistan, Dramas, Desi Life & Travel ✈️ (DOUBLE)", mult:2, color:"linear-gradient(135deg,#2ec27e,#0b6b45)", qs:[
     { q:"Name a city in Pakistan", a:[
       ["Karachi",35],["Lahore",30],["Islamabad",17],["Peshawar",7],["Multan",4],["Faisalabad",3],["Quetta",3]]},
-    { q:"Name a Pakistani drama everyone is watching right now", a:[
-      ["Dar-e-Nijaat",28],["Meri Zindagi Hai Tu",22],["Jo Bachay Hain Sang Samait Lo (Netflix)",16],
-      ["Mitti De Baway",12],["Humrahi",9],["Zanjeerain",7],["Sanwal Yaar Piya",6]]},
     { q:"Name something a desi auntie asks you at a wedding", a:[
       ["When are YOU getting married?",40],["What do you do / study?",18],["Beta, have you eaten?",14],
       ["Whose son/daughter are you?",10],["Why don't you ever visit?",8],["How much do you make?",6]]},
-    { q:"Name something that makes Bushra mad", a:[
-      ["Farrukh!",32],["Messy house",19],["No coffee in the morning",16],["Dishes left in the sink",13],
-      ["Having to gas up / charge the car",11],["Shoes on in the house",9]]},
     { q:"Name something you pack in your suitcase for a trip to Pakistan", a:[
       ["Gifts for relatives",30],["Chocolates & candy",22],["Medicines",13],["Clothes",11],
       ["Perfume",8],["Phones/electronics",8],["Shoes",5]]},
@@ -228,9 +231,6 @@ const LEVELS = [
     { q:"Name a dish you order from a halal cart", a:[
       ["Chicken over rice",45],["Lamb/gyro over rice",20],["Combo over rice",15],["Falafel",8],
       ["Chicken gyro sandwich",7],["EXTRA white sauce!",5]]},
-    { q:"Name a halal spot we ALWAYS order from on Uber Eats", a:[
-      ["Hot Peppers (Oakland Gardens)",24],["Sagar Chinese (Bellerose)",16],["Filli Cafe",14],["Ravagh Persian Grill",12],
-      ["Texas Chicken",10],["Guac Time (Bellerose)",9],["Shirazi Kebab House",8],["KHAO Halal Chinese",7]]},
     { q:"Name a famous halal spot in New York City", a:[
       ["Adel's Famous Halal",40],["Kabab King",15],["Shah's Halal",12],["Sammy's Halal",10],
       ["Any halal cart!",8],["Lahore Deli",6]]},
